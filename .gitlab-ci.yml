@@ -3,10 +3,10 @@ stages:          # List of stages for jobs, and their order of execution
   
 filter-job:
   stage: publish
-  image: bitnami/git
+  image: rockylinux:10-minimal
   script: |
     set -eo pipefail
-    tdnf -y update && tdnf -y install xmlstarlet
+    microdnf -y update && microdnf -y install git xmlstarlet
     git config --global user.email "acdh-ch-filter-bot@oeaw.ac.at"
     git config --global user.name "ACDH-CH filter bot"
     git fetch --unshallow origin
@@ -23,7 +23,7 @@ filter-job:
     rm -rf 082_scripts_xsl
     rm -rf Datenlisten
     rm -rf 102_derived_tei/sample-TEI-ProtoArticles
-    rm -rf 102_derived_tei/retro/lieferung3[3456789]-*.xml
+    # rm -rf 102_derived_tei/retro/lieferung3[3456789]-*.xml # Dateien der Lieferungen von WBÖ Band 5 müssen nicht mehr gelöscht werden
     pushd 102_derived_tei/Artikel_Redaktionstool
     rm -f $(xmlstarlet sel -T -N t=http://www.tei-c.org/ns/1.0 -t -m '//t:listChange/t:change[last()][not(@status="proofed" or @status="finished")]' -f *.xml 2>/dev/null | sed 's~.xml~.xml ~g')
     popd
